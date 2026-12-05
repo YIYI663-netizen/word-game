@@ -1,6 +1,7 @@
 // The word hoard: the dictionary the chain is judged against, and the indexes the rules
-// read from it. The full hoard is words.txt beside the game (a data file, one word to a
-// line, fetched once at boot so the game then plays with no network). If that fetch
+// read from it. The full hoard is words.txt beside the game (a data file, every word
+// comma-separated on a single line, fetched once at boot so the game then plays with
+// no network). If that fetch
 // cannot happen — the page opened straight off the disk, say — a small emergency hoard
 // baked in below keeps the game playable, just with fewer words to find.
 
@@ -9,9 +10,11 @@ const FALLBACK_TEXT = 'the quick brown fox jumps over lazy dog spell magic chain
 
 function parseWords(text) {
   const seen = new Set();
-  for (const line of text.split(/\s+/)) {
-    const word = line.trim().toLowerCase();
-    if (/^[a-z]{3,12}$/.test(word)) seen.add(word);
+  // The hoard ships comma-separated; splitting on commas and whitespace alike also
+  // keeps the space-separated emergency hoard below parseable by the same code.
+  for (const part of text.split(/[,\s]+/)) {
+    const word = part.trim().toLowerCase();
+    if (word && /^[a-z]{3,12}$/.test(word)) seen.add(word);
   }
   return [...seen].sort();
 }
